@@ -1,0 +1,28 @@
+# demoblaze.com is a single public demo instance - there is no separate real
+# staging deployment, so "staging" and "prod" below intentionally point at the
+# same public site. Kept as two envs to demonstrate the env-switching pattern.
+default_conf: &default_conf
+  username: "test-user"
+  # Password is not committed - export PASSWORD=<value> before running tests.
+  # Dedicated accounts per UI project - demoblaze's cart/session state is keyed
+  # server-side by username, so projects sharing one account race each other
+  # when tests log in and add to cart in parallel.
+  usernames:
+    chromium: "quan-acc-1"
+    firefox: "quan-acc-2"
+    webkit: "quan-acc-3"
+    mobile: "quan-acc-4"
+
+staging:
+  <<: *default_conf
+  base_url:
+    staging: "https://www.demoblaze.com"
+  api_base_url:
+    staging: "https://api.demoblaze.com"
+
+prod:
+  <<: *default_conf
+  base_url:
+    prod: "https://www.demoblaze.com"
+  api_base_url:
+    prod: "https://api.demoblaze.com"

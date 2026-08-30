@@ -1,0 +1,44 @@
+stages:
+  - test
+
+default:
+  image: mcr.microsoft.com/playwright:v1.53.1-noble
+
+.test_base:
+  stage: test
+  variables:
+    ENV: 'prod'
+  parallel:
+    matrix:
+      - PROJECT: ['chromium', 'firefox', 'webkit', 'mobile', 'api', 'performance']
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    reports:
+      junit: test-results/results.xml
+    expire_in: 1 week
+
+# Normal push/MR pipelines, plus the workday 6AM schedule (configured in GitLab's
+# CI/CD > Schedules UI with cron "0 6 * * 1-5", no TRIGGER_QA variable set) - full
+# suite across all projects.
+test:
+  extends: .test_base
+  rules:
+    - if: '$TRIGGER_QA == "true"'
+      when: never
+    - when: always
+  script:
+    - npm ci
+    - npx playwright test --project=$PROJECT
+
+# Triggered by the dev deployment pipeline via the Pipeline Trigger API with
+# variables[TRIGGER_QA]=true - smoke-only for a fast post-deploy sanity check.
+test:smoke:
+  extends: .test_base
+  rules:
+    - if: '$TRIGGER_QA == "true"'
+  script:
+    - npm ci
+    - npx playwright test --project=$PROJECT --grep @smoke
