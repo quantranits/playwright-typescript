@@ -8,7 +8,7 @@ default_conf: &default_conf
   # server-side by username, so projects sharing one account race each other
   # when tests log in and add to cart in parallel.
   usernames:
-    chromium: "quan-acc-1"
+    chromium: "quantest123"
     firefox: "quan-acc-2"
     webkit: "quan-acc-3"
     mobile: "quan-acc-4"
