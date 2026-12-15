@@ -1,0 +1,34 @@
+version: 2.1
+
+jobs:
+  test-chromium:
+    docker:
+      - image: mcr.microsoft.com/playwright:v1.53.1-noble
+    environment:
+      ENV: prod
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-{{ checksum "package-lock.json" }}
+      - run: npm ci
+      - save_cache:
+          key: npm-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Run LOGIN-F02 on chromium
+          command: npx playwright test --project=chromium --grep LOGIN-F02
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: playwright-report
+          destination: playwright-report
+      - store_artifacts:
+          path: test-results
+          destination: test-results
+
+workflows:
+  test:
+    jobs:
+      - test-chromium
